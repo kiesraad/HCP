@@ -265,7 +265,7 @@ ru_46_pct_difference = ReportingUnitInfo(
                 minimum_party_votes=None,
                 minimum_municipality_votes=None,
             ),
-            ["1. blanco (-50.1%)"],
+            ["Lijst 1 (-50.1%)"],
         ),
         (
             mu_50_pct_difference,
@@ -332,7 +332,7 @@ def test_check_large_percentage_few_votes() -> None:
             minimum_party_votes=None,
             minimum_municipality_votes=None,
         ),
-    ) == ["1. blanco (100.0%)", "B (-200.0%)"]
+    ) == ["B (-200.0%)", "Lijst 1 (100.0%)"]
 
     # Setting the minimum party votes to 4 removes 'B' from the results
     assert protocol_checks.check_parties_with_large_percentage_difference(
@@ -343,7 +343,7 @@ def test_check_large_percentage_few_votes() -> None:
             minimum_party_votes=4,
             minimum_municipality_votes=None,
         ),
-    ) == ["1. blanco (100.0%)"]
+    ) == ["Lijst 1 (100.0%)"]
 
     # And also setting the municipality votes to 7 makes both disappear
     assert (
@@ -368,4 +368,4 @@ def test_check_large_percentage_few_votes() -> None:
             minimum_party_votes=0,
             minimum_municipality_votes=1,
         ),
-    ) == ["1. blanco (100.0%)", "B (-200.0%)"]
+    ) == ["B (-200.0%)", "Lijst 1 (100.0%)"]
