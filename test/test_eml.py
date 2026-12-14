@@ -1,3 +1,5 @@
+from typing import Optional
+
 import pytest
 
 from hcp.eml import EML
@@ -8,6 +10,7 @@ from hcp.eml_types import (
     PartyIdentifier,
     ReportingUnitInfo,
 )
+from hcp.xml_parser import _extract_zip_from_name
 
 test_eml_paths = [
     "./test/data/FAKE_TEST_DATA_TK2023_DORDRECHT/Fake_test_data_Telling_TK2023_gemeente_Dordrecht.eml.xml",
@@ -248,3 +251,24 @@ def test_eml_parsing(eml_path: str, expected_eml: EML) -> None:
 def test_invalid_eml_id():
     with pytest.raises(InvalidEmlException):
         EML.from_xml("./test/data/emls/invalid_eml_id.eml.xml")
+
+
+@pytest.mark.parametrize(
+    "reporting_unit_name, expected_zip",
+    [
+        pytest.param(None, None, id="empty_name"),
+        pytest.param("De bibliotheek", None, id="without_zipcode"),
+        pytest.param("De bibliotheek (postcode: 1234AB)", "1234AB", id="no_space"),
+        pytest.param("De bibliotheek (postcode: 1234 AB)", "1234AB", id="space"),
+        pytest.param("De bibliotheek (postcode: 1234 ab)", "1234AB", id="lowercase"),
+        pytest.param(
+            "De bibliotheek (postcode: 1234ab)", "1234AB", id="lowercase_no_space"
+        ),
+        pytest.param("De bibliotheek postcode: 1234 ab)", None, id="malformed"),
+        pytest.param("De bibliotheek (postcode: 123 ab)", None, id="malformed_zip"),
+    ],
+)
+def test_extract_zip_from_name(
+    reporting_unit_name: Optional[str], expected_zip: Optional[str]
+) -> None:
+    assert _extract_zip_from_name(reporting_unit_name) == expected_zip

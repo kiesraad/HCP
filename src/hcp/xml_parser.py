@@ -19,7 +19,7 @@ NAMESPACE = {
     "xal": "urn:oasis:names:tc:ciq:xsdschema:xAL:2.0",
     "xnl": "urn:oasis:names:tc:ciq:xsdschema:xNL:2.0",
 }
-ZIP_REGEX = re.compile(r"\(postcode: (\d{4} \w{2})\)")
+ZIP_REGEX = re.compile(r"\(postcode: (\d{4} ?[A-Za-z]{2})\)")
 
 
 def parse_xml(file_name: Union[str, IO[bytes]]) -> XmlElement:
@@ -208,7 +208,7 @@ def get_reporting_unit_info(reporting_unit: XmlElement) -> ReportingUnitInfo:
     uncounted_votes = _get_vote_metadata_dict(reporting_unit, "./eml:UncountedVotes")
 
     # Fetch amount of votes per party
-    (votes_per_party, votes_per_candidate) = _get_party_and_candvotes(reporting_unit)
+    votes_per_party, votes_per_candidate = _get_party_and_candvotes(reporting_unit)
 
     # Fetch reporting unit investigations (did the reporting unit do a recount
     # due to unexplained differences)
@@ -270,7 +270,7 @@ def _extract_zip_from_name(reporting_unit_name: Optional[str]) -> Optional[str]:
     search_groups = search_result.groups()
     if len(search_groups) != 1:
         return None
-    return search_groups[0].replace(" ", "")
+    return search_groups[0].replace(" ", "").upper()
 
 
 def _get_vote_metadata_dict(reporting_unit: XmlElement, path: str) -> Dict[str, int]:
