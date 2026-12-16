@@ -10,6 +10,7 @@ from .eml_types import (
     InvalidEmlException,
     PartyIdentifier,
     ReportingUnitInfo,
+    ReportingUnitType,
 )
 
 NAMESPACE = {
@@ -192,6 +193,17 @@ def get_reporting_unit_info(reporting_unit: XmlElement) -> ReportingUnitInfo:
     reporting_unit_id = _get_attrib(reporting_unit_id_element, "Id")
     reporting_unit_name = _get_text(reporting_unit_id_element)
 
+    # Element introduced in EML 1.3 so it is optional. The schema type is `xs:token`,
+    # so surrounding whitespace is allowed and has no meaning.
+    reporting_unit_type_text = _get_text(
+        reporting_unit.find("./kr:ReportingUnitType", NAMESPACE)
+    )
+    reporting_unit_type = {
+        "FixedLocation": ReportingUnitType.FIXEDLOCATION,
+        "Mobile": ReportingUnitType.MOBILE,
+        "Special": ReportingUnitType.SPECIAL,
+    }.get((reporting_unit_type_text or "").strip())
+
     # Get amount of eligible voters
     cast = int(_get_mandatory_text(reporting_unit.find("./eml:Cast", NAMESPACE)))
 
@@ -217,6 +229,7 @@ def get_reporting_unit_info(reporting_unit: XmlElement) -> ReportingUnitInfo:
     return ReportingUnitInfo(
         reporting_unit_id=reporting_unit_id,
         reporting_unit_name=reporting_unit_name,
+        reporting_unit_type=reporting_unit_type,
         cast=cast,
         total_counted=total_counted,
         rejected_votes=rejected_votes,

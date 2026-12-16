@@ -38,6 +38,12 @@ class CandidateIdentifier:
     cand_id: int
 
 
+class ReportingUnitType(Enum):
+    FIXEDLOCATION = "FixedLocation"
+    MOBILE = "Mobile"
+    SPECIAL = "Special"
+
+
 @dataclass
 class ReportingUnitInfo:
     """Container which holds the main information for a given reporting unit, containing
@@ -47,6 +53,7 @@ class ReportingUnitInfo:
 
     reporting_unit_id: Optional[str]
     reporting_unit_name: Optional[str]
+    reporting_unit_type: Optional[ReportingUnitType]
     cast: int
     total_counted: int
     rejected_votes: Dict[str, int]

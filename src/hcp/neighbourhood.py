@@ -6,7 +6,7 @@ from typing import Dict, Optional, Set, TypeVar
 
 import polars as pl
 
-from .eml_types import ReportingUnitInfo
+from .eml_types import ReportingUnitInfo, ReportingUnitType
 
 T = TypeVar("T")
 REGEX_NON_NEIGHBOURHOOD_NAME = re.compile(
@@ -140,8 +140,19 @@ class NeighbourhoodData:
         # Construct mapping from reporting unit id to neighbourhood id
         reporting_unit_id_to_neighbourhood_id = {}
         for reporting_unit_id, zip in reporting_unit_zips.items():
-            if zip is None or _name_is_non_neighbourhood(
-                reporting_unit_info[reporting_unit_id].reporting_unit_name
+            if (
+                zip is None
+                # Mobile or 'special' reporting units like train stations
+                # are not added to a neighbourhood since they are not
+                # a good representation of a neighbourhood.
+                or reporting_unit_info[reporting_unit_id].reporting_unit_type
+                in (ReportingUnitType.MOBILE, ReportingUnitType.SPECIAL)
+                or (
+                    reporting_unit_info[reporting_unit_id].reporting_unit_type is None
+                    and _name_is_non_neighbourhood(
+                        reporting_unit_info[reporting_unit_id].reporting_unit_name
+                    )
+                )
             ):
                 reporting_unit_id_to_neighbourhood_id[reporting_unit_id] = None
             else:
@@ -192,6 +203,7 @@ class NeighbourhoodData:
             neighbourhood_id_to_reference_group[neighbourhood_id] = ReportingUnitInfo(
                 reporting_unit_id=neighbourhood_id,
                 reporting_unit_name=f"Reference group for {neighbourhood_id}",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
