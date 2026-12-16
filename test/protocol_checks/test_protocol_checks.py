@@ -14,6 +14,7 @@ from hcp.eml_types import (
 ru_zero_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=0,
     rejected_votes={"ongeldig": 0, "blanco": 0},
@@ -25,6 +26,7 @@ ru_zero_votes = ReportingUnitInfo(
 ru_some_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=1_000_000,
     rejected_votes={"ongeldig": 1, "blanco": 2},
@@ -44,6 +46,7 @@ def test_check_zero_votes(data: ReportingUnitInfo, expected: bool) -> None:
 ru_two_difference = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=1_000_000,
     rejected_votes={"ongeldig": 1, "blanco": 2},
@@ -55,6 +58,7 @@ ru_two_difference = ReportingUnitInfo(
 ru_two_difference_less = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=1_000_000,
     rejected_votes={"ongeldig": 1, "blanco": 2},
@@ -66,6 +70,7 @@ ru_two_difference_less = ReportingUnitInfo(
 ru_zero_difference = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=1_000_000,
     rejected_votes={"ongeldig": 1, "blanco": 2},
@@ -86,6 +91,7 @@ def test_check_inexplicable_difference(data: ReportingUnitInfo, expected: int) -
 ru_3pc_invalid_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=97,
     rejected_votes={"ongeldig": 3, "blanco": 0},
@@ -97,6 +103,7 @@ ru_3pc_invalid_votes = ReportingUnitInfo(
 ru_1pc_invalid_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=99,
     rejected_votes={"ongeldig": 1, "blanco": 0},
@@ -108,6 +115,7 @@ ru_1pc_invalid_votes = ReportingUnitInfo(
 ru_3pc_blank_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=97,
     rejected_votes={"ongeldig": 0, "blanco": 3},
@@ -119,6 +127,7 @@ ru_3pc_blank_votes = ReportingUnitInfo(
 ru_1pc_blank_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=99,
     rejected_votes={"ongeldig": 0, "blanco": 1},
@@ -150,7 +159,7 @@ def test_check_too_many_rejected_votes(
 
 
 def test_check_invalid_kind_passed_too_many_rejected_votes():
-    ru = ReportingUnitInfo(None, None, 0, 0, {}, {}, {}, {})
+    ru = ReportingUnitInfo(None, None, None, 0, 0, {}, {}, {}, {})
     with pytest.raises(ValueError):
         protocol_checks.check_too_many_rejected_votes(ru, "INVALID_KIND", 0)
 
@@ -158,6 +167,7 @@ def test_check_invalid_kind_passed_too_many_rejected_votes():
 ru_2pc_differences = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=94,
     rejected_votes={"ongeldig": 2, "blanco": 2},
@@ -173,6 +183,7 @@ ru_2pc_differences = ReportingUnitInfo(
 ru_5_lost_votes = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=110,
     rejected_votes={"ongeldig": 1, "blanco": 0},
@@ -211,6 +222,7 @@ def test_check_too_many_differences(
 mu_50_pct_difference = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=218,
     rejected_votes={"ongeldig": 20, "blanco": 10},
@@ -226,6 +238,7 @@ mu_50_pct_difference = ReportingUnitInfo(
 ru_50_pct_difference = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=22,
     rejected_votes={"ongeldig": 20, "blanco": 20},
@@ -241,6 +254,7 @@ ru_50_pct_difference = ReportingUnitInfo(
 ru_46_pct_difference = ReportingUnitInfo(
     reporting_unit_id=None,
     reporting_unit_name=None,
+    reporting_unit_type=None,
     cast=0,
     total_counted=23,
     rejected_votes={"ongeldig": 20, "blanco": 20},
@@ -297,6 +311,7 @@ def test_check_large_percentage_few_votes() -> None:
     mu = ReportingUnitInfo(
         reporting_unit_id=None,
         reporting_unit_name=None,
+        reporting_unit_type=None,
         cast=0,
         total_counted=5,
         rejected_votes={"ongeldig": 1, "blanco": 1},
@@ -311,6 +326,7 @@ def test_check_large_percentage_few_votes() -> None:
     ru1 = ReportingUnitInfo(
         reporting_unit_id=None,
         reporting_unit_name=None,
+        reporting_unit_type=None,
         cast=0,
         total_counted=4,
         rejected_votes={"ongeldig": 1, "blanco": 1},

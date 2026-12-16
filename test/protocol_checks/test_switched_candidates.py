@@ -45,6 +45,7 @@ def _create_ru(id: str, party_ids: List[int], votes: List[int]) -> ReportingUnit
     return ReportingUnitInfo(
         reporting_unit_id=id,
         reporting_unit_name=None,
+        reporting_unit_type=None,
         cast=0,
         total_counted=0,
         rejected_votes={},
@@ -64,6 +65,7 @@ def _create_mu(reporting_units: List[ReportingUnitInfo]) -> ReportingUnitInfo:
     return ReportingUnitInfo(
         reporting_unit_id="mu",
         reporting_unit_name=None,
+        reporting_unit_type=None,
         cast=0,
         total_counted=0,
         rejected_votes={},

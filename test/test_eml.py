@@ -1,3 +1,4 @@
+from io import BytesIO
 from typing import Optional
 
 import pytest
@@ -9,6 +10,7 @@ from hcp.eml_types import (
     InvalidEmlException,
     PartyIdentifier,
     ReportingUnitInfo,
+    ReportingUnitType,
 )
 from hcp.xml_parser import _extract_zip_from_name
 
@@ -23,6 +25,7 @@ expected_emls = [
         main_unit_info=ReportingUnitInfo(
             reporting_unit_id=None,
             reporting_unit_name=None,
+            reporting_unit_type=None,
             cast=72100,
             total_counted=72065,
             rejected_votes={"ongeldig": 3, "blanco": 2},
@@ -124,6 +127,7 @@ expected_emls = [
             "0505::SB1": ReportingUnitInfo(
                 reporting_unit_id="0505::SB1",
                 reporting_unit_name="Stembureau Binnenstad (postcode: 3331 DA)",
+                reporting_unit_type=None,
                 cast=72100,
                 total_counted=72065,
                 rejected_votes={"ongeldig": 3, "blanco": 2},
@@ -272,3 +276,53 @@ def test_extract_zip_from_name(
     reporting_unit_name: Optional[str], expected_zip: Optional[str]
 ) -> None:
     assert _extract_zip_from_name(reporting_unit_name) == expected_zip
+
+
+@pytest.mark.parametrize(
+    "type_element, expected_type",
+    [
+        pytest.param("", None, id="absent"),
+        pytest.param(
+            "<kr:ReportingUnitType>FixedLocation</kr:ReportingUnitType>",
+            ReportingUnitType.FIXEDLOCATION,
+            id="fixed_location",
+        ),
+        pytest.param(
+            "<kr:ReportingUnitType>Mobile</kr:ReportingUnitType>",
+            ReportingUnitType.MOBILE,
+            id="mobile",
+        ),
+        pytest.param(
+            "<kr:ReportingUnitType>Special</kr:ReportingUnitType>",
+            ReportingUnitType.SPECIAL,
+            id="special",
+        ),
+        pytest.param(
+            "<kr:ReportingUnitType>\n  Mobile </kr:ReportingUnitType>",
+            ReportingUnitType.MOBILE,
+            id="surrounding_whitespace",
+        ),
+        pytest.param("<kr:ReportingUnitType/>", None, id="empty"),
+        pytest.param(
+            "<kr:ReportingUnitType>Unknown</kr:ReportingUnitType>", None, id="unknown"
+        ),
+    ],
+)
+def test_reporting_unit_type_parsing(
+    type_element: str, expected_type: Optional[ReportingUnitType]
+) -> None:
+    # This EML has exactly one reporting unit, without a type
+    path = "./test/data/emls/recounted_info_eml/not_recounted_dso.eml.xml"
+    with open(path, encoding="utf-8") as file:
+        content = file.read()
+
+    closing_tag = "</ReportingUnitIdentifier>"
+    assert content.count(closing_tag) == 1
+    content = content.replace(closing_tag, closing_tag + type_element)
+
+    eml = EML.from_xml(BytesIO(content.encode("utf-8")))
+
+    assert eml.main_unit_info.reporting_unit_type is None
+    assert [
+        info.reporting_unit_type for info in eml.reporting_units_info.values()
+    ] == [expected_type]

@@ -3,7 +3,12 @@ from typing import Dict, Optional
 
 import pytest
 
-from hcp.eml_types import CandidateIdentifier, PartyIdentifier, ReportingUnitInfo
+from hcp.eml_types import (
+    CandidateIdentifier,
+    PartyIdentifier,
+    ReportingUnitInfo,
+    ReportingUnitType,
+)
 from hcp.neighbourhood import NeighbourhoodData, ReportingNeighbourhoods
 
 read_test_cases = [
@@ -51,6 +56,7 @@ reporting_neighbourhoods_test_cases = [
             "SB1": ReportingUnitInfo(
                 reporting_unit_id="SB1",
                 reporting_unit_name="SB1",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -64,6 +70,7 @@ reporting_neighbourhoods_test_cases = [
             "SB2": ReportingUnitInfo(
                 reporting_unit_id="SB2",
                 reporting_unit_name="SB2",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -77,6 +84,7 @@ reporting_neighbourhoods_test_cases = [
             "SB3": ReportingUnitInfo(
                 reporting_unit_id="SB3",
                 reporting_unit_name="SB3",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -90,6 +98,7 @@ reporting_neighbourhoods_test_cases = [
             "SB4": ReportingUnitInfo(
                 reporting_unit_id="SB4",
                 reporting_unit_name="SB4",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -113,6 +122,7 @@ reporting_neighbourhoods_test_cases = [
                 "WK123": ReportingUnitInfo(
                     reporting_unit_id="WK123",
                     reporting_unit_name="Reference group for WK123",
+                    reporting_unit_type=None,
                     cast=0,
                     total_counted=0,
                     rejected_votes={},
@@ -133,6 +143,7 @@ reporting_neighbourhoods_test_cases = [
             "SB1": ReportingUnitInfo(
                 reporting_unit_id="SB1",
                 reporting_unit_name="Stembureau StAtIoN NS dorpsstraat",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -146,6 +157,7 @@ reporting_neighbourhoods_test_cases = [
             "SB2": ReportingUnitInfo(
                 reporting_unit_id="SB2",
                 reporting_unit_name=None,
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -159,6 +171,7 @@ reporting_neighbourhoods_test_cases = [
             "SB3": ReportingUnitInfo(
                 reporting_unit_id="SB3",
                 reporting_unit_name="SB3",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -172,6 +185,7 @@ reporting_neighbourhoods_test_cases = [
             "SB4": ReportingUnitInfo(
                 reporting_unit_id="SB4",
                 reporting_unit_name="SB4",
+                reporting_unit_type=None,
                 cast=0,
                 total_counted=0,
                 rejected_votes={},
@@ -195,6 +209,7 @@ reporting_neighbourhoods_test_cases = [
                 "WK123": ReportingUnitInfo(
                     reporting_unit_id="WK123",
                     reporting_unit_name="Reference group for WK123",
+                    reporting_unit_type=None,
                     cast=0,
                     total_counted=0,
                     rejected_votes={},
@@ -233,6 +248,7 @@ def construct_reporting_unit(id: str) -> ReportingUnitInfo:
     return ReportingUnitInfo(
         reporting_unit_id=id,
         reporting_unit_name=id,
+        reporting_unit_type=None,
         cast=0,
         total_counted=0,
         rejected_votes={},
@@ -281,3 +297,58 @@ def test_reporting_neighbourhoods_size(
     expected: Optional[ReportingUnitInfo],
 ):
     assert reporting_neighbourhoods.get_reference_size(reporting_unit_id) == expected
+
+
+@pytest.mark.parametrize(
+    "reporting_unit_type, reporting_unit_name, in_neighbourhood",
+    [
+        (ReportingUnitType.FIXEDLOCATION, "Buurthuis", True),
+        # An explicit type takes precedence over the name
+        (ReportingUnitType.FIXEDLOCATION, "Station Noord", True),
+        (ReportingUnitType.MOBILE, "Buurthuis", False),
+        (ReportingUnitType.MOBILE, "Station Noord", False),
+        (ReportingUnitType.SPECIAL, "Buurthuis", False),
+        (ReportingUnitType.SPECIAL, "Station Noord", False),
+        # Without a type we fall back to the name
+        (None, "Buurthuis", True),
+        (None, "Station Noord", False),
+    ],
+)
+def test_reporting_unit_type_in_neighbourhood(
+    reporting_unit_type: Optional[ReportingUnitType],
+    reporting_unit_name: str,
+    in_neighbourhood: bool,
+) -> None:
+    party = PartyIdentifier(id=1, name=None)
+    candidate = CandidateIdentifier(party, 1)
+
+    regular = construct_reporting_unit("SB1")
+    regular.votes_per_party = {party: 10}
+    regular.votes_per_candidate = {candidate: 10}
+
+    tested = construct_reporting_unit("SB2")
+    tested.reporting_unit_name = reporting_unit_name
+    tested.reporting_unit_type = reporting_unit_type
+    tested.votes_per_party = {party: 5}
+    tested.votes_per_candidate = {candidate: 5}
+
+    neighbourhood_data = NeighbourhoodData.from_path(
+        "./test/data/neighbourhood_files/valid.csv"
+    )
+    assert neighbourhood_data is not None
+    result = neighbourhood_data.fetch_reporting_neighbourhoods(
+        {"SB1": "1234AB", "SB2": "1235AB"}, {"SB1": regular, "SB2": tested}
+    )
+
+    assert result.reporting_unit_id_to_neighbourhood_id == {
+        "SB1": "WK123",
+        "SB2": "WK123" if in_neighbourhood else None,
+    }
+    assert result.get_reference_size("SB1") == (2 if in_neighbourhood else 1)
+
+    # Votes of excluded reporting units should not count towards the reference group
+    reference_group = result.get_reference_group("SB1")
+    assert reference_group is not None
+    expected_votes = 15 if in_neighbourhood else 10
+    assert reference_group.votes_per_party == {party: expected_votes}
+    assert reference_group.votes_per_candidate == {candidate: expected_votes}

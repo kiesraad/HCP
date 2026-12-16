@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from typing import ClassVar, Dict, Optional
+from typing import IO, ClassVar, Dict, Optional
 
 from . import protocol_checks, xml_parser
 from .eml_types import (
@@ -110,7 +110,7 @@ class EML:
         return protocol_results
 
     @staticmethod
-    def from_xml(file_path: str) -> "EML":
+    def from_xml(file_path: str | IO[bytes]) -> "EML":
         """Static method for constructing an instance of the EML class
         from a given file_path
 
